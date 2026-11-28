@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>행운 번호 연구소</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1530">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{--bg:#0f1530;--card:#1a2147;--ink:#f2f4ff;--mute:#9aa3cf;--line:#2c3566;--gold:#f5c542;--gold2:#ffdf85;--on:#1a1300;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f1e8;--card:#fffdf7;--ink:#231d12;--mute:#7a6f58;--line:#e2d9c0;--gold:#b8860b;--gold2:#8a6508;--on:#fff}}
+:root[data-theme="light"]{--bg:#f4f1e8;--card:#fffdf7;--ink:#231d12;--mute:#7a6f58;--line:#e2d9c0;--gold:#b8860b;--gold2:#8a6508;--on:#fff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+main{max-width:480px;margin:0 auto;padding:16px 16px 96px}
+h1{font-size:22px;margin:6px 0 2px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;padding:12px 0 10px;background:none;border:0;color:var(--mute);font-size:13px;cursor:pointer}
+nav button.on{color:var(--gold);font-weight:700}
+.tab{display:none}.tab.on{display:block}
+button.go{width:100%;padding:15px;font-size:17px;font-weight:700;border:0;border-radius:12px;background:var(--gold);color:var(--on);cursor:pointer}
+button.go:disabled{opacity:.6}
+button.sm{padding:7px 10px;font-size:13px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+button.sm.sv{border-color:var(--gold);color:var(--gold)}
+canvas{width:100%;max-width:300px;display:block;margin:0 auto 10px;aspect-ratio:1}
+.game{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.game:last-child{border-bottom:0}
+.tag{width:18px;font-size:12px;color:var(--mute)}
+.balls{display:flex;gap:5px;flex:1;justify-content:space-between}
+.ball{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.4);box-shadow:inset 0 -4px 6px rgba(0,0,0,.2),inset 0 3px 5px rgba(255,255,255,.35);animation:pop .35s ease-out}
+.ball.dim{opacity:.3}.ball.hit{outline:3px solid var(--gold);outline-offset:1px}
+.ball.fix{box-shadow:inset 0 -4px 6px rgba(0,0,0,.2),inset 0 3px 5px rgba(255,255,255,.35),0 0 0 2px var(--gold)}
+@keyframes pop{from{transform:scale(0) translateY(-20px);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.ball{animation:none}}
+.empty{color:var(--mute);text-align:center;padding:16px 0;font-size:14px}
+.pil{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin:8px 0}
+.pil div{border:1px solid var(--line);border-radius:10px;padding:8px 0}
+.pil b{display:block;font-size:22px;color:var(--gold)}.pil span{font-size:11px;color:var(--mute)}
+.el{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;font-size:13px}
+.el i{font-style:normal;border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.el i.z{border-color:var(--gold);color:var(--gold)}
+p.t{font-size:13px;line-height:1.6;color:var(--mute);margin:6px 0}
+.inp{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
+.inp input{width:100%;padding:10px 0;text-align:center;font-size:17px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.rk{font-size:12px;font-weight:700;color:var(--gold);min-width:44px;text-align:right}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ball{width:auto;height:auto;flex:0 1 38px;aspect-ratio:1;font-size:14px}
+.game .sm{padding:6px 7px;font-size:12px}
+.inp3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.inp3 input{width:100%;padding:10px 4px;text-align:center;font-size:15px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sum div{border:1px solid var(--line);border-radius:10px;padding:10px}
+.sum span{display:block;font-size:12px;color:var(--mute)}
+.sum b{font-size:18px;color:var(--gold)}
+.rh{font-size:13px;font-weight:700;color:var(--gold);margin:10px 0 2px}
+.rc{border:1px solid var(--gold);border-radius:14px;padding:12px;margin:8px 0}
+.rt{font-size:14px;font-weight:700;color:var(--gold);margin-bottom:8px}
+.rb{align-items:center;justify-content:center;gap:5px}
+.pl{color:var(--mute);font-size:20px}
+.pt{margin-top:10px}
+.pr{display:grid;grid-template-columns:34px 1fr auto;column-gap:8px;align-items:center;padding:7px 0;border-top:1px dashed var(--line);font-size:13px}
+.pr b{color:var(--gold)}.pr span{color:var(--mute);font-size:12px}
+.pr em{font-style:normal;font-weight:700;text-align:right}
+.pr small{grid-column:3;text-align:right;color:var(--mute);font-size:11px}
+.pr.g1 em{font-size:16px}
+.segs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 4px}
+.segs button{padding:11px 2px;font-size:13px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--mute);cursor:pointer;font-weight:700;line-height:1.2}
+.segs button.on{border-color:var(--gold);color:var(--gold);background:rgba(245,197,66,.1)}
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;align-items:center}
+.pool b{display:block;width:100%;font-size:11px;font-weight:600;color:var(--mute);margin:2px 0 0}
+.pool span{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--mute)}
+.pool span.fx{border-color:var(--gold);color:var(--gold);font-weight:700}
+.pool span.mw{border-color:#2f7fd1;color:#3c8fe0}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:10px 0}
+.chk input{width:18px;height:18px;accent-color:var(--gold);margin:0}
+.quote{margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;background:rgba(245,197,66,.06)}
+.quote p{margin:0;font-size:14px;line-height:1.6;white-space:pre-line;font-family:"Nanum Myeongjo","Apple SD Gothic Neo","Noto Sans KR",serif}
+.qmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.qmeta span{font-size:11px;color:var(--mute)}
+.qmeta button{padding:5px 9px;font-size:12px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.gauge{margin-top:10px}
+.gl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.gl b{color:var(--ink);font-weight:700}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.bar i.over{background:#d9443a}
+.svrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.row2 label{font-size:12px;color:var(--mute)}
+.row2 input{width:100%;margin-top:4px;padding:9px;font-size:15px;text-align:center;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<h1>행운 번호 연구소</h1>
+<p class="sub">재미로 즐기는 번호 뽑기. 모든 조합의 당첨 확률은 같아요.</p>
+
+<div class="quote" id="qt"><p id="qtxt"></p><div class="qmeta"><span id="qsrc"></span><button type="button" id="qn">다른 말씀</button></div></div>
+
+<section class="tab on" id="t0">
+<div class="panel"><canvas id="cv" width="300" height="300"></canvas>
+<div class="top"><label for="n0" style="font-size:14px">게임 수</label><select id="n0" style="font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div><button class="go" id="go">추첨기 돌리기</button></div>
+<div class="panel"><div class="top"><span style="font-size:14px">마음에 드는 번호는 저장하세요 · <b id="nxt" style="color:var(--gold)"></b></span></div><div id="o0"><div class="empty">버튼을 누르면 번호가 나와요.</div></div></div>
+</section>
+
+<section class="tab" id="t1">
+<div class="panel">
+<div style="font-size:14px">1980년 음력 9월 5일 12:30 (양력 10월 13일, 오시)</div>
+<div class="pil"><div><b>庚申</b><span>년주</span></div><div><b>丙戌</b><span>월주</span></div><div><b>己未</b><span>일주</span></div><div><b>庚午</b><span>시주</span></div></div>
+<div class="el"><i>금 3</i><i>토 3</i><i>화 2</i><i class="z">목 0</i><i class="z">수 0</i></div>
+<div class="segs" id="mseg"><button type="button" class="on" data-m="saju">오늘의 사주</button><button type="button" data-m="bday">생일 핵심</button><button type="button" data-m="gs">생일·경신</button></div>
+<div class="pool" id="pools"></div>
+<p class="t" id="mdesc"></p>
+<label class="chk" id="mwrow" style="display:none"><input type="checkbox" id="mw" checked> 경신년 금·수 보충 번호(06·09·19·31)도 함께 섞기</label>
+<div class="top" style="margin-top:10px"><label for="n1" style="font-size:14px">게임 수</label><select id="n1" style="font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div><button class="go" id="sj">오늘의 사주 번호</button>
+<p class="t" style="margin-top:10px">뽑은 번호는 보관함에 저장하거나 티켓 이미지로 만들 수 있어요. 모든 방식은 재미용이고 당첨 확률은 같아요.</p></div>
+<div class="panel"><div id="o1"><div class="empty">버튼을 누르면 사주 번호가 나와요.</div></div></div>
+</section>
+
+<section class="tab" id="t2">
+<div class="panel"><div class="top"><span id="cnt" style="font-size:14px"></span><span><button class="sm" id="cp">복사</button> <button class="sm" id="cl">비우기</button></span></div><div id="o2"></div></div>
+<div class="panel" id="imgp" style="display:none;text-align:center"><img id="img" alt="티켓 이미지" style="max-width:100%;border-radius:12px"><p class="t">이미지를 길게 누르면 저장할 수 있어요.</p><button class="go" id="sh">공유하기</button></div>
+</section>
+
+<section class="tab" id="t3">
+<div class="panel"><div class="top"><label for="rsel" style="font-size:14px">회차 선택</label><select id="rsel" style="font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></select></div><div id="rinfo"></div><div class="top" style="margin-top:8px"><label for="rman" style="font-size:14px">비교할 회차</label><input id="rman" type="number" inputmode="numeric" style="width:100px;font-size:16px;padding:8px;text-align:center;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></div><div style="font-size:13px;color:var(--mute)">해당 회차용으로 저장한 번호만 비교해요</div>
+<div class="inp" id="inp"></div><button class="go" id="ck">보관함과 비교</button>
+<p class="t">회차 목록은 이 앱을 만들 때 확인한 최근 결과예요. 새 회차는 추첨 후 업데이트가 필요해요. 직접 입력하면 보너스 번호를 몰라 2등은 3등으로 표시돼요.</p></div>
+<div class="panel"><div id="o3"><div class="empty">결과가 여기에 나와요.</div></div></div>
+</section>
+
+<section class="tab" id="t4">
+<div class="panel"><div id="sum"></div></div>
+<div class="panel">
+<div class="top"><span style="font-size:14px;font-weight:700">예산 가드</span><button class="sm" id="bedit">한도 조정</button></div>
+<div id="bg"></div>
+<button class="sm" id="bq" style="margin-top:10px;width:100%">이번 주 1게임 샀어요 · +1,000원</button>
+<div id="beb" style="display:none">
+<div class="row2"><label>주 한도<input id="bw" type="number" inputmode="numeric"></label><label>월 한도<input id="bm" type="number" inputmode="numeric"></label></div>
+<button class="sm sv" id="bs" style="margin-top:8px;width:100%">한도 저장</button>
+</div>
+<p class="t">가계부에 기록한 금액으로 계산해요. 주 한도는 일요일부터 새로 시작해요.</p>
+</div>
+<div class="panel">
+<div class="top"><span style="font-size:14px;font-weight:700">로또 대신 지킨 돈</span><b id="svt" style="color:var(--gold)"></b></div>
+<div class="svrow"><button class="sm" id="sv1">+1,000</button><button class="sm sv" id="sv5">+5,000</button><button class="sm" id="sv10">+10,000</button><button class="sm" id="svu">되돌리기</button></div>
+<p class="t">안 사고 넘긴 주에 여기로 옮겨 담아 두세요. 쌓인 금액은 로또 손익과 따로 더해 보여 드려요.</p>
+</div>
+<div class="panel"><div class="inp3"><input id="lrd" type="number" inputmode="numeric" placeholder="회차"><input id="lgm" type="number" inputmode="numeric" placeholder="게임 수"><input id="lwn" type="number" inputmode="numeric" placeholder="당첨금(원)"></div><button class="go" id="la">기록 추가</button><p class="t">1게임 1,000원으로 계산해요. 당첨금은 없으면 비워 두세요.</p></div>
+<div class="panel"><div id="ll"></div></div>
+</section>
+</main>
+<nav id="nav"><button class="on">추첨기</button><button>사주</button><button>보관함</button><button>당첨 확인</button><button>가계부</button></nav>
+<script>
+var $=function(i){return document.getElementById(i)},K="lotto_vault_v1",T=[];
+try{T=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){T=[]}
+function nextRound(){var n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate()),add=(6-d.getDay()+7)%7;if(add===0&&n.getHours()>=21)add=7;d.setDate(d.getDate()+add);return{r:1249+Math.round((d-new Date(2026,10,7))/604800000),d:d}}
+var NX=nextRound();
+var mig=false;T.forEach(function(t){if(!t.rd){t.rd=NX.r;mig=true}});if(mig)persist();
+function persist(){try{localStorage.setItem(K,JSON.stringify(T))}catch(e){}}
+function col(n){return n<=10?"#e8a800":n<=20?"#2f7fd1":n<=30?"#d9443a":n<=40?"#7b838f":"#3aa655"}
+function rnd(m){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%m}
+function rand6(){var s=new Set();while(s.size<6)s.add(rnd(45)+1);return Array.from(s).sort(function(a,b){return a-b})}
+function seeded(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var POOL=[1,6,11,16,21,26,31,36,41,3,8,13,18,23,28,33,38,43];
+function saju(r){var o=[];for(var i=1;i<=45;i++)if(POOL.indexOf(i)<0)o.push(i);
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+return sh(POOL).slice(0,4).concat(sh(o).slice(0,2)).sort(function(a,b){return a-b})}
+function key(n){return n.join("-")}
+function ballsEl(nums,cls){return nums.map(function(n,i){return '<div class="ball '+(cls&&cls[i]||"")+'" style="background:'+col(n)+'">'+n+'</div>'}).join("")}
+function render(box,list,mode){box.innerHTML="";
+if(!list.length){box.innerHTML='<div class="empty">비어 있어요.</div>';return}
+list.forEach(function(g,i){if(mode==="vault"&&(i===0||list[i-1].rd!==g.rd)){var h=document.createElement("div");h.className="rh";h.textContent=g.rd+"회"+(g.rd===NX.r?" · 이번 주 (추첨 "+(NX.d.getMonth()+1)+"/"+NX.d.getDate()+")":"");box.appendChild(h)}var row=document.createElement("div");row.className="game";
+row.innerHTML='<span class="tag">'+String.fromCharCode(65+i)+'</span><div class="balls">'+ballsEl(g.nums,g.fix?g.nums.map(function(n){return g.fix.indexOf(n)>=0?"fix":""}):null)+'</div>';
+var b=document.createElement("button");b.className="sm";
+if(mode==="draw"){var has=T.some(function(t){return key(t.nums)===key(g.nums)});b.textContent=has?"저장됨":"저장";b.className+=" sv";
+b.onclick=function(){if(!T.some(function(t){return key(t.nums)===key(g.nums)})){T.unshift({nums:g.nums,src:g.src,rd:NX.r,d:new Date().toLocaleDateString("ko-KR")});persist();b.textContent="저장됨";cnt()}}}
+else{b.textContent="삭제";b.onclick=function(){T.splice(i,1);persist();render(box,T,"vault");cnt()}}
+if(mode!=="draw"){var im=document.createElement("button");im.className="sm";im.textContent="이미지";im.onclick=function(){ticket(g)};row.appendChild(im)}row.appendChild(b);box.appendChild(row)})}
+function cnt(){$("cnt").textContent="저장한 번호 "+T.length+"게임"}
+/* tabs */
+var navb=$("nav").children;
+Array.prototype.forEach.call(navb,function(b,i){b.onclick=function(){for(var k=0;k<5;k++){navb[k].classList.toggle("on",k===i);$("t"+k).classList.toggle("on",k===i)}
+if(i===2){render($("o2"),T,"vault");cnt()}if(i===4){var c=T.filter(function(t){return t.rd===NX.r}).length;if(!$("lgm").value&&c)$("lgm").value=c;if(!$("lrd").value)$("lrd").value=NX.r;ledger()}}});
+/* machine */
+var cv=$("cv"),cx=cv.getContext("2d"),R=140,balls=[],spd=0.5;
+for(var i=1;i<=45;i++){var a=Math.random()*6.28,r=Math.random()*100;balls.push({n:i,x:150+Math.cos(a)*r,y:150+Math.sin(a)*r,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3})}
+function loop(){cx.clearRect(0,0,300,300);
+cx.beginPath();cx.arc(150,150,R,0,6.283);cx.fillStyle="rgba(255,255,255,.06)";cx.fill();cx.lineWidth=3;cx.strokeStyle="#f5c542";cx.stroke();
+balls.forEach(function(b){b.vy+=0.05*spd;b.x+=b.vx*spd;b.y+=b.vy*spd;
+var dx=b.x-150,dy=b.y-150,d=Math.sqrt(dx*dx+dy*dy);
+if(d>R-12){var nx=dx/d,ny=dy/d,dot=b.vx*nx+b.vy*ny;b.vx-=2*dot*nx;b.vy-=2*dot*ny;b.x=150+nx*(R-12);b.y=150+ny*(R-12);b.vx+=(Math.random()-.5)*(spd>1?3:.3)}
+var s=Math.sqrt(b.vx*b.vx+b.vy*b.vy);if(s>4){b.vx*=4/s;b.vy*=4/s}if(s<1){b.vx*=1.2;b.vy-=.3}
+cx.beginPath();cx.arc(b.x,b.y,11,0,6.283);cx.fillStyle=col(b.n);cx.fill();
+cx.fillStyle="#fff";cx.font="bold 10px sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(b.n,b.x,b.y+.5)});
+requestAnimationFrame(loop)}
+loop();
+function reveal(box,list,done){box.innerHTML="";var g=0;
+(function nx(){if(g>=list.length){if(done)done();return}
+var row=document.createElement("div");row.className="game";row.innerHTML='<span class="tag">'+String.fromCharCode(65+g)+'</span><div class="balls"></div>';
+box.appendChild(row);var bs=row.querySelector(".balls"),k=0,nums=list[g].nums;
+(function bl(){if(k>=6){g++;setTimeout(nx,120);return}
+bs.insertAdjacentHTML("beforeend",ballsEl([nums[k]]).replace('style="','style="'));
+try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}k++;setTimeout(bl,100)})()})()}
+$("go").onclick=function(){var b=this;b.disabled=true;spd=3;
+var list=[];for(var i=0;i<+$("n0").value;i++)list.push({nums:rand6(),src:"랜덤"});
+$("o0").innerHTML='<div class="empty">섞는 중...</div>';
+setTimeout(function(){spd=.5;reveal($("o0"),list,function(){render($("o0"),list,"draw");b.disabled=false})},1400)};
+var salt=0;
+/* 생일 핵심 · 경신년 금수 보충 */
+var CORE=[3,12,13,23],GSFIX=[10,13,30],BPOOL=[3,8,10,12,13,23,30],MW=[6,9,19,31];
+function pad2(n){return n<10?"0"+n:""+n}
+function range45(){var a=[];for(var i=1;i<=45;i++)a.push(i);return a}
+function pickN(pool,n,taken){var t=(taken||[]).slice(),c=pool.filter(function(x){return t.indexOf(x)<0});
+for(var i=c.length-1;i>0;i--){var j=rnd(i+1),x=c[i];c[i]=c[j];c[j]=x}return c.slice(0,Math.max(0,n))}
+function sortN(a){a.sort(function(x,y){return x-y});return a}
+function bdayNums(){return sortN(CORE.concat(pickN(range45(),2,CORE)))}
+function gsNums(useMW){var rest=[];if(useMW)rest=rest.concat(pickN(MW,1,GSFIX));
+rest=rest.concat(pickN(range45(),3-rest.length,GSFIX.concat(rest)));return sortN(GSFIX.concat(rest))}
+var MODE="saju";
+var LB={saju:"오늘의 사주 번호",bday:"생일 핵심 번호",gs:"생일·경신 번호"};
+var DESC={saju:"사주에 목(木)과 수(水) 기운이 비어 있어요. 이 기운 번호(끝자리 1·6은 수, 3·8은 목)에서 4개, 나머지에서 2개를 뽑아요. 날짜가 바뀌면 번호도 바뀌어요.",
+bday:"생일에서 뽑은 03·12·13·23을 고정으로 넣고, 나머지 2개를 1~45에서 무작위로 채워요. 누를 때마다 새로 뽑히고, 금색 테두리가 고정 번호예요.",
+gs:"10·13·30을 고정하고 나머지 3개를 채워요. 금·수 보충 번호를 섞으면 경신년 기운을 더한 조합이 되고, 금색 테두리가 고정 번호예요."};
+function poolHTML(){if(MODE==="saju")return "";
+var o="";
+if(MODE==="bday"){o+="<b>생일에서 뽑은 번호 · 연 8·0 / 월 10 / 일 13 / 시 12·03 / 생년월일 합 23</b>";
+BPOOL.forEach(function(n){o+='<span class="'+(CORE.indexOf(n)>=0?"fx":"")+'">'+pad2(n)+"</span>"})}
+else{o+="<b>생일 풀 (03·08·10·12·13·23·30 중 10·13·30 고정)</b>";
+BPOOL.forEach(function(n){o+='<span class="'+(GSFIX.indexOf(n)>=0?"fx":"")+'">'+pad2(n)+"</span>"});
+o+="<b>경신년 금·수 보충 풀 · 금 끝자리 4·9 / 수 끝자리 1·6</b>";
+MW.forEach(function(n){o+='<span class="mw">'+pad2(n)+"</span>"})}
+return o}
+var segb=$("mseg").children;
+function setMode(m){MODE=m;
+Array.prototype.forEach.call(segb,function(x){x.classList.toggle("on",x.getAttribute("data-m")===m)});
+$("pools").innerHTML=poolHTML();$("mdesc").textContent=DESC[m];
+$("mwrow").style.display=m==="gs"?"flex":"none";$("sj").textContent=LB[m]}
+Array.prototype.forEach.call(segb,function(b){b.onclick=function(){setMode(b.getAttribute("data-m"))}});
+setMode("saju");
+$("sj").onclick=function(){var list=[],i;
+if(MODE==="saju"){var d=new Date(),base=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();salt++;
+var r=seeded(base*7+salt*131+19800905);
+for(i=0;i<+$("n1").value;i++)list.push({nums:saju(r),src:"사주"})}
+else{var useMW=!!$("mw").checked;
+for(i=0;i<+$("n1").value;i++)list.push(MODE==="bday"?{nums:bdayNums(),src:"생일·핵심",fix:CORE}:{nums:gsNums(useMW),src:"생일·경신",fix:GSFIX})}
+reveal($("o1"),list,function(){render($("o1"),list,"draw")})};
+/* vault */
+$("cl").onclick=function(){if(T.length&&confirm("저장한 번호를 모두 지울까요?")){T=[];persist();render($("o2"),T,"vault");cnt()}};
+$("cp").onclick=function(){var s=T.map(function(t){return t.nums.join(", ")+" ("+t.d+")"}).join("\n");
+try{navigator.clipboard.writeText(s).then(function(){$("cp").textContent="복사됨"},function(){})}catch(e){}};
+/* check */
+for(var q=0;q<6;q++){var e=document.createElement("input");e.type="number";e.min=1;e.max=45;e.inputMode="numeric";$("inp").appendChild(e)}
+$("ck").onclick=function(){var w=Array.prototype.map.call($("inp").children,function(e){return +e.value}),ok=w.every(function(n){return n>=1&&n<=45})&&new Set(w).size===6;
+var o=$("o3");if(!ok){o.innerHTML='<div class="empty">서로 다른 1~45 숫자 6개를 입력해 주세요.</div>';return}
+var rr=+$("rman").value,TT=T.filter(function(t){return t.rd===rr});if(!TT.length){o.innerHTML='<div class="empty">'+(rr?rr+"회용으로 저장한 번호가 없어요.":"비교할 회차를 입력해 주세요.")+'</div>';return}
+var tot=0;o.innerHTML="";var D=RD[rr],ex=false;TT.forEach(function(t,i){var m=t.nums.filter(function(n){return w.indexOf(n)>=0}).length;
+ex=!!D&&D.n.join()===w.slice().sort(function(a,b){return a-b}).join();var rn=m===6?1:m===5?(ex&&t.nums.indexOf(D.b)>=0?2:3):m===4?4:m===3?5:0,rk=rn?rn+"등":"낙첨";if(ex&&rn){tot+=D.p[rn-1]}
+var cls=t.nums.map(function(n){return w.indexOf(n)>=0?"hit":"dim"});
+var row=document.createElement("div");row.className="game";
+row.innerHTML='<div class="balls">'+ballsEl(t.nums,cls)+'</div><span class="rk">'+rk+'</span>';o.appendChild(row)});if(ex){var s=document.createElement("div");s.className="game";var tsub=tot>0?('세후 실수령 약 '+won(netPrize(tot))+(taxPrize(tot)?' · 세금 '+won(taxPrize(tot)):' · 200만 원 이하 비과세')):'저장한 번호 중 당첨은 없어요';
+s.innerHTML='<span style="flex:1;font-size:14px">'+D.r+'회 당첨금 합계 '+won(tot)+'<br><span class="tag" style="width:auto;color:var(--mute)">'+tsub+'</span></span>';var bt=document.createElement("button");bt.className="sm sv";bt.textContent="가계부에 기록";bt.onclick=function(){L=L.filter(function(r){return r.r!==D.r});L.unshift({r:D.r,g:TT.length,w:tot});L.sort(function(a,b){return b.r-a.r});lsave();bt.textContent="기록됨"};s.appendChild(bt);o.appendChild(s)}};
+var cur=null;
+function ticket(g){var c=document.createElement("canvas");c.width=720;c.height=400;var x=c.getContext("2d");
+var gr=x.createLinearGradient(0,0,720,400);gr.addColorStop(0,"#1a2147");gr.addColorStop(1,"#0f1530");x.fillStyle=gr;x.fillRect(0,0,720,400);
+x.strokeStyle="#f5c542";x.lineWidth=4;x.strokeRect(14,14,692,372);
+x.textAlign="center";x.textBaseline="middle";x.fillStyle="#f5c542";x.font="bold 36px sans-serif";x.fillText("행운 번호",360,80);
+g.nums.forEach(function(n,i){var px=90+i*108;x.beginPath();x.arc(px,210,44,0,6.283);x.fillStyle=col(n);x.fill();x.fillStyle="#fff";x.font="bold 34px sans-serif";x.fillText(n,px,212)});
+x.fillStyle="#9aa3cf";x.font="22px sans-serif";x.fillText((g.src||"")+" 번호  "+(g.d||""),360,320);
+x.fillStyle="#f5c542";x.font="18px sans-serif";x.fillText("SONNET29 · 제왕과도 바꾸려 아니하노라",360,360);
+cur=c;$("img").src=c.toDataURL("image/png");$("imgp").style.display="block";$("imgp").scrollIntoView({behavior:"smooth"})}
+$("sh").onclick=function(){if(!cur)return;cur.toBlob(function(b){try{var f=new File([b],"lotto.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]});else $("sh").textContent="이미지를 길게 눌러 저장하세요"}catch(e){$("sh").textContent="이미지를 길게 눌러 저장하세요"}})};
+var LK="lotto_ledger_v1",L=[];try{L=JSON.parse(localStorage.getItem(LK)||"[]")}catch(e){L=[]}
+function lsave(){try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}}
+function won(n){return n.toLocaleString("ko-KR")+"원"}
+function ledger(){var s=0,w=0,g=0;L.forEach(function(r){s+=r.g*1000;w+=r.w;g+=r.g});var net=w-s,all=net+SV.total;
+$("sum").innerHTML='<div class="sum"><div><span>총 구매</span><b>'+g+'게임</b></div><div><span>사용 금액</span><b>'+won(s)+'</b></div><div><span>당첨금(세전)</span><b>'+won(w)+'</b></div><div><span>손익</span><b>'+(net<0?"-":"")+won(Math.abs(net))+'</b></div><div><span>로또 대신 지킨 돈</span><b>'+won(SV.total)+'</b></div><div><span>합쳐 보면</span><b>'+(all<0?"-":"")+won(Math.abs(all))+'</b></div></div>';
+savedTxt();budget();
+var o=$("ll");o.innerHTML="";if(!L.length){o.innerHTML='<div class="empty">기록이 없어요.</div>';return}
+L.forEach(function(r,i){var d=document.createElement("div");d.className="game";d.innerHTML='<span style="flex:1;font-size:14px">'+r.r+'회 '+r.g+'게임 '+won(r.g*1000)+'<br><span class="tag" style="width:auto">당첨금 '+won(r.w)+'</span></span>';
+var b=document.createElement("button");b.className="sm";b.textContent="삭제";b.onclick=function(){L.splice(i,1);lsave();ledger()};d.appendChild(b);o.appendChild(d)})}
+$("la").onclick=function(){var r=+$("lrd").value,g=+$("lgm").value,w=+$("lwn").value||0;if(!(r>0&&g>0))return;
+L.unshift({r:r,g:g,w:w});L.sort(function(a,b){return b.r-a.r});lsave();$("lrd").value="";$("lwn").value="";ledger()};
+var RD={1251:{r:1251,d:"2026.11.21",n:[14,18,19,29,40,45],b:1,p:[2068843286,50284386,1693196,50000,5000],c:[14,96,2851,146963,2505977]},1250:{r:1250,d:"2026.11.14",n:[1,5,18,23,27,28],b:8,p:[3103164459,46547467,1490000,50000,5000],c:[9,100,3120,156721,2658318]},1249:{r:1249,d:"2026.11.07",n:[2,11,16,25,34,35],b:14,p:[2025045509,50807594,1331016,50000,5000],c:[14,93,3550,162101,0]},1248:{r:1248,d:"2026.10.31",n:[16,18,27,36,38,42],b:22,p:[1933658450,53122485,1480597,50000,5000],c:[15,91,3265,167745,2723467]}};
+var rs=$("rsel");rs.innerHTML='<option value="">직접 입력</option>'+Object.keys(RD).sort(function(a,b){return b-a}).map(function(k){return '<option value="'+k+'">'+k+'회 ('+RD[k].d+')</option>'}).join("");
+function fillR(){var D=RD[rs.value],ins=$("inp").children;if(!D){return}
+D.n.forEach(function(n,i){ins[i].value=n});$("rman").value=D.r;
+var nm=["1등","2등","3등","4등","5등"],cd=["6개 일치","5개+보너스","5개 일치","4개 일치","3개 일치"];
+$("rinfo").innerHTML='<div class="rc"><div class="rt">'+D.r+'회 · '+D.d+' 추첨</div><div class="balls rb">'+ballsEl(D.n)+'<span class="pl">+</span>'+ballsEl([D.b])+'</div><div class="pt">'+D.p.map(function(p,i){return '<div class="pr'+(i===0?' g1':'')+'"><b>'+nm[i]+'</b><span>'+cd[i]+'</span><em>'+won(p)+'</em><small>'+(D.c[i]?D.c[i].toLocaleString("ko-KR")+"명":"")+'</small></div>'}).join("")+'</div></div>'}
+rs.onchange=fillR;
+var nd=(NX.d.getMonth()+1)+"/"+NX.d.getDate();$("nxt").textContent=NX.r+"회 ("+nd+" 추첨)";
+var lt=Math.max.apply(null,Object.keys(RD));rs.value=lt;fillR();
+cnt();
+/* ── 소네트29 · 부자 마인드 한 줄 ── */
+var QS=[
+["그대의 사랑을 생각하면 곧 부귀에 넘쳐,\n내 팔자, 제왕과도 바꾸려 아니하노라","셰익스피어 소네트 29 · 피천득 옮김"],
+["부자는 돈이 아니라 먼저 습관이 된다.","부자 마인드"],
+["쓴 돈은 사라지지만, 아낀 돈은 나를 위해 일한다.","부자 마인드"],
+["로또는 1,000원의 꿈, 부는 매달 남기는 5만 원.","메이의 한마디"],
+["수익률보다 먼저 보는 건 매달 남는 현금이에요.","메이의 한마디"],
+["오늘 아낀 5,000원이 10년 뒤의 여유가 된다.","복리의 감각"],
+["제왕과 바꾸지 않을 사랑이 있으니, 그 위에 차곡차곡 쌓으면 된다.","소네트29"]
+];
+var _qd=new Date(),qi=(_qd.getFullYear()*372+_qd.getMonth()*31+_qd.getDate())%QS.length;
+function quote(){var q=QS[(qi%QS.length+QS.length)%QS.length];
+$("qtxt").textContent="“"+q[0]+"”";$("qsrc").textContent=q[1]}
+$("qn").onclick=function(){qi++;quote()};
+quote();
+/* ── 로또 대신 지킨 돈 ── */
+var SK="lotto_saved_v1",SV={total:0,log:[]};
+try{var _sv=JSON.parse(localStorage.getItem(SK)||"null");if(_sv){SV.total=+_sv.total||0;SV.log=_sv.log||[]}}catch(e){}
+function ssave(){try{localStorage.setItem(SK,JSON.stringify(SV))}catch(e){}}
+function savedTxt(){$("svt").textContent=won(SV.total)}
+function addSave(v){SV.total+=v;SV.log.push({v:v,t:Date.now()});ssave();ledger()}
+$("sv1").onclick=function(){addSave(1000)};
+$("sv5").onclick=function(){addSave(5000)};
+$("sv10").onclick=function(){addSave(10000)};
+$("svu").onclick=function(){var l=SV.log.pop();if(!l)return;SV.total=Math.max(0,SV.total-l.v);ssave();ledger()};
+/* ── 예산 가드 ── */
+var BK="lotto_budget_v1",BG={week:5000,month:20000};
+try{var _bg=JSON.parse(localStorage.getItem(BK)||"null");if(_bg){BG.week=+_bg.week||5000;BG.month=+_bg.month||20000}}catch(e){}
+function bsave(){try{localStorage.setItem(BK,JSON.stringify(BG))}catch(e){}}
+var REFR={r:1251,t:new Date(2026,10,21)};
+function roundDate(r){var d=new Date(REFR.t.getTime());d.setDate(d.getDate()+7*(r-REFR.r));return d}
+function spentSince(start){var s=0;L.forEach(function(x){if(roundDate(x.r)>=start)s+=x.g*1000});return s}
+function gauge(label,now,lim){var p=lim>0?Math.min(100,Math.round(now/lim*100)):0;
+return '<div class="gauge"><div class="gl"><span>'+label+'</span><b>'+won(now)+' / '+won(lim)+'</b></div><div class="bar"><i class="'+(now>lim?"over":"")+'" style="width:'+p+'%"></i></div></div>'}
+function budget(){var ws=new Date();ws.setHours(0,0,0,0);ws.setDate(ws.getDate()-ws.getDay());
+var ms=new Date();ms.setHours(0,0,0,0);ms.setDate(1);
+var w=spentSince(ws),m=spentSince(ms),h=gauge("이번 주",w,BG.week)+gauge("이번 달",m,BG.month);
+if(w>BG.week)h+='<p class="t" style="color:#d9443a">이번 주는 한도를 넘었어요. 다음 주에 몰아서 사는 편이 좋아요.</p>';
+$("bg").innerHTML=h}
+$("bedit").onclick=function(){$("bw").value=BG.week;$("bm").value=BG.month;
+$("beb").style.display=$("beb").style.display==="none"?"block":"none"};
+$("bs").onclick=function(){var w=+$("bw").value,m=+$("bm").value;if(w>0)BG.week=w;if(m>0)BG.month=m;bsave();budget();$("beb").style.display="none"};
+$("bq").onclick=function(){var e=null;L.forEach(function(x){if(x.r===NX.r)e=x});
+if(e)e.g++;else{L.unshift({r:NX.r,g:1,w:0});L.sort(function(a,b){return b.r-a.r})}
+lsave();ledger()};
+/* ── 당첨금 세금 ── */
+function netPrize(p){if(!p||p<=2000000)return p||0;
+if(p<=300000000)return Math.round(p*.78);
+return Math.round(300000000*.78+(p-300000000)*.67)}
+function taxPrize(p){return p-netPrize(p)}
+savedTxt();budget();
+</script>
+</body>
+</html>
